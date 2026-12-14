@@ -11,7 +11,7 @@ source("R/model_utils.R", local = TRUE)
 clinical_bundle <- load_nomogram_bundle("clinical", base_dir = ".")
 paraclinical_bundle <- load_nomogram_bundle("paraclinical", base_dir = ".")
 
-tip_icon <- function(tip_key, initial_lang = "fr") {
+tip_icon <- function(tip_key, initial_lang = "en") {
   tags$span(
     class = "ms-1 text-muted tip-trigger",
     `data-tip-key` = tip_key,
@@ -23,7 +23,7 @@ tip_icon <- function(tip_key, initial_lang = "fr") {
   )
 }
 
-lbl <- function(label_key, tip_key, initial_lang = "fr") {
+lbl <- function(label_key, tip_key, initial_lang = "en") {
   tags$span(
     tags$span(`data-lbl-key` = label_key, tr(label_key, initial_lang)),
     tip_icon(tip_key, initial_lang)
@@ -34,20 +34,25 @@ ui <- page_navbar(
   id = "main_nav",
   title = tags$span(
     bs_icon("heart-pulse-fill", class = "me-2"),
-    tags$span(`data-lbl-key` = "app_title", tr("app_title", "fr"))
+    tags$span(`data-lbl-key` = "app_title", tr("app_title", "en"))
   ),
-  window_title = "Severe Mastitis Survival Nomogram",
+  window_title = "Severe Mastitis Survival Nomogram — UdeM",
   theme = bs_theme(
     version = 5,
-    preset = "flatly",
-    primary = "#1b4d3e",
-    secondary = "#2c7a7b"
+    bg = "#ffffff",
+    fg = "#0B113A",
+    primary = "#0057AC",
+    secondary = "#0B113A",
+    base_font = font_google("Figtree")
   ),
   header = tags$head(
     tags$style(HTML("
+      .navbar { background-color: #0B113A !important; }
+      .navbar .navbar-brand, .navbar .nav-link { color: #ffffff !important; }
+      .navbar .nav-link.active { border-bottom: 2px solid #ffffff; font-weight: 600; }
       .kpi-value { font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
       .lang-pill .shiny-input-radiogroup { margin-bottom: 0; }
-      .lang-pill .radio-inline { color: rgba(255,255,255,0.9); font-weight: 600; margin-right: 8px; }
+      .lang-pill .radio-inline { color: rgba(255,255,255,0.95); font-weight: 600; margin-right: 8px; }
       .tip-trigger { cursor: help; }
       .sticky-pred { position: sticky; top: 1rem; }
     ")),
@@ -81,7 +86,7 @@ ui <- page_navbar(
   ),
 
   nav_panel(
-    title = tags$span(`data-lbl-key` = "nav_home", tr("nav_home", "fr")),
+    title = tags$span(`data-lbl-key` = "nav_home", tr("nav_home", "en")),
     value = "home",
 
     div(
@@ -90,7 +95,7 @@ ui <- page_navbar(
         class = "d-flex align-items-center gap-3",
         input_switch(
           id = "paraclinical_mode",
-          label = lbl("model_switch_label", "model_switch_help", "fr"),
+          label = lbl("model_switch_label", "model_switch_help", "en"),
           value = FALSE
         )
       ),
@@ -99,7 +104,7 @@ ui <- page_navbar(
         uiOutput("model_badge", inline = TRUE),
         actionButton(
           "reset_btn",
-          label = tags$span(`data-lbl-key` = "btn_reset", tr("btn_reset", "fr")),
+          label = tags$span(`data-lbl-key` = "btn_reset", tr("btn_reset", "en")),
           icon = icon("rotate-left"),
           class = "btn-outline-secondary btn-sm"
         )
@@ -113,7 +118,7 @@ ui <- page_navbar(
       div(
         card(
           class = "mb-3",
-          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_history", tr("sec_history", "fr")))),
+          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_history", tr("sec_history", "en")))),
           layout_columns(
             col_widths = c(6, 6),
             numericInput("days_in_milk", lbl("days_in_milk_label", "days_in_milk_help"), value = DEFAULTS$days_in_milk, min = 0, max = 1000, step = 1),
@@ -123,17 +128,17 @@ ui <- page_navbar(
 
         card(
           class = "mb-3",
-          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_clinical", tr("sec_clinical", "fr")))),
+          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_clinical", tr("sec_clinical", "en")))),
           layout_columns(
             col_widths = c(6, 6),
-            selectInput("general_state", lbl("general_state_label", "general_state_help"), choices = tr_choices("general_state_choices", "fr"), selected = DEFAULTS$general_state),
-            selectInput("appetite", lbl("appetite_label", "appetite_help"), choices = tr_choices("appetite_choices", "fr"), selected = DEFAULTS$appetite),
+            selectInput("general_state", lbl("general_state_label", "general_state_help"), choices = tr_choices("general_state_choices", "en"), selected = DEFAULTS$general_state),
+            selectInput("appetite", lbl("appetite_label", "appetite_help"), choices = tr_choices("appetite_choices", "en"), selected = DEFAULTS$appetite),
             numericInput("temperature", lbl("temperature_label", "temperature_help"), value = DEFAULTS$temperature, min = 30, max = 45, step = 0.1),
             numericInput("heart_rate", lbl("heart_rate_label", "heart_rate_help"), value = DEFAULTS$heart_rate, min = 20, max = 220, step = 1),
             numericInput("respiratory_rate", lbl("respiratory_rate_label", "respiratory_rate_help"), value = DEFAULTS$respiratory_rate, min = 5, max = 160, step = 1),
-            selectInput("crt", lbl("crt_label", "crt_help"), choices = tr_choices("crt_choices", "fr"), selected = DEFAULTS$crt),
+            selectInput("crt", lbl("crt_label", "crt_help"), choices = tr_choices("crt_choices", "en"), selected = DEFAULTS$crt),
             numericInput("ruminal_frequency", lbl("ruminal_frequency_label", "ruminal_frequency_help"), value = DEFAULTS$ruminal_frequency, min = 0, max = 10, step = 1),
-            selectInput("dehydration", lbl("dehydration_label", "dehydration_help"), choices = tr_choices("dehydration_choices", "fr"), selected = DEFAULTS$dehydration),
+            selectInput("dehydration", lbl("dehydration_label", "dehydration_help"), choices = tr_choices("dehydration_choices", "en"), selected = DEFAULTS$dehydration),
             div(class = "pt-2", input_switch("downer_cow", lbl("downer_cow_label", "downer_cow_help"), value = DEFAULTS$downer_cow)),
             div(class = "pt-2", input_switch("diarrhea", lbl("diarrhea_label", "diarrhea_help"), value = DEFAULTS$diarrhea))
           )
@@ -141,7 +146,7 @@ ui <- page_navbar(
 
         card(
           class = "mb-3",
-          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_mammary", tr("sec_mammary", "fr")))),
+          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_mammary", tr("sec_mammary", "en")))),
           input_switch("several_quarters", lbl("several_quarters_label", "several_quarters_help"), value = DEFAULTS$several_quarters)
         ),
 
@@ -151,7 +156,7 @@ ui <- page_navbar(
             class = "mb-3 border-primary",
             card_header(
               class = "bg-primary text-white",
-              tags$strong(tags$span(`data-lbl-key` = "sec_paraclinical", tr("sec_paraclinical", "fr")))
+              tags$strong(tags$span(`data-lbl-key` = "sec_paraclinical", tr("sec_paraclinical", "en")))
             ),
             layout_columns(
               col_widths = c(6, 6),
@@ -164,7 +169,7 @@ ui <- page_navbar(
               numericInput("band_neutrophils", lbl("band_neutrophils_label", "band_neutrophils_help"), value = DEFAULTS$band_neutrophils, min = 0, max = 50, step = 0.01),
               numericInput("monocytes", lbl("monocytes_label", "monocytes_help"), value = DEFAULTS$monocytes, min = 0, max = 20, step = 0.01),
               numericInput("platelets", lbl("platelets_label", "platelets_help"), value = DEFAULTS$platelets, min = 0, max = 1500, step = 5),
-              selectInput("bacteriology", lbl("bacteriology_label", "bacteriology_help"), choices = tr_choices("bacteriology_choices", "fr"), selected = DEFAULTS$bacteriology),
+              selectInput("bacteriology", lbl("bacteriology_label", "bacteriology_help"), choices = tr_choices("bacteriology_choices", "en"), selected = DEFAULTS$bacteriology),
               div(class = "pt-2", input_switch("toxic_neutrophils", lbl("toxic_neutrophils_label", "toxic_neutrophils_help"), value = DEFAULTS$toxic_neutrophils))
             )
           )
@@ -175,11 +180,11 @@ ui <- page_navbar(
       div(
         class = "sticky-pred",
         card(
-          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_prediction", tr("sec_prediction", "fr")))),
+          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_prediction", tr("sec_prediction", "en")))),
           sliderInput("pred_at", lbl("pred_at_label", "pred_at_help"), min = 0, max = 60, value = 60, step = 1),
           actionButton(
             "calc_pred_btn",
-            label = tags$span(`data-lbl-key` = "btn_predict", tr("btn_predict", "fr")),
+            label = tags$span(`data-lbl-key` = "btn_predict", tr("btn_predict", "en")),
             icon = icon("calculator"),
             class = "btn-primary w-100 mb-3"
           ),
@@ -191,7 +196,7 @@ ui <- page_navbar(
   ),
 
   nav_panel(
-    title = tags$span(`data-lbl-key` = "nav_about", tr("nav_about", "fr")),
+    title = tags$span(`data-lbl-key` = "nav_about", tr("nav_about", "en")),
     value = "about",
     card(
       class = "mt-2",
@@ -203,14 +208,14 @@ ui <- page_navbar(
   nav_item(
     div(
       class = "lang-pill d-flex align-items-center",
-      radioButtons("lang", label = NULL, choices = c("FR" = "fr", "EN" = "en"), selected = "fr", inline = TRUE)
+      radioButtons("lang", label = NULL, choices = c("EN" = "en", "FR" = "fr"), selected = "en", inline = TRUE)
     )
   )
 )
 
 server <- function(input, output, session) {
   current_lang <- reactive({
-    if (is.null(input$lang) || !(input$lang %in% c("fr", "en"))) "fr" else input$lang
+    if (is.null(input$lang) || !(input$lang %in% c("fr", "en"))) "en" else input$lang
   })
 
   current_mode <- reactive({
@@ -349,8 +354,8 @@ server <- function(input, output, session) {
     df <- res$curve
 
     ggplot(df, aes(x = time, y = survival)) +
-      geom_ribbon(aes(ymin = 0, ymax = survival), fill = "#1b4d3e", alpha = 0.12) +
-      geom_line(color = "#1b4d3e", linewidth = 1.2) +
+      geom_ribbon(aes(ymin = 0, ymax = survival), fill = "#0057AC", alpha = 0.12) +
+      geom_line(color = "#0057AC", linewidth = 1.2) +
       geom_point(data = data.frame(time = res$pred_at, survival = res$prob), color = "#d9534f", size = 3.5) +
       geom_vline(xintercept = res$pred_at, linetype = "dashed", color = "#d9534f", alpha = 0.7) +
       scale_y_continuous(limits = c(0, 1), labels = function(x) paste0(round(x * 100), "%")) +

@@ -232,13 +232,13 @@ TRANSLATIONS <- list(
   )
 )
 
-tr <- function(key, lang = "fr") {
-  lang <- if (is.null(lang) || !(lang %in% names(TRANSLATIONS))) "fr" else lang
+tr <- function(key, lang = "en") {
+  lang <- if (is.null(lang) || !(lang %in% names(TRANSLATIONS))) "en" else lang
   val <- TRANSLATIONS[[lang]][[key]]
   if (is.null(val)) key else val
 }
 
-tr_choices <- function(key, lang = "fr") {
-  lang <- if (is.null(lang) || !(lang %in% names(TRANSLATIONS))) "fr" else lang
+tr_choices <- function(key, lang = "en") {
+  lang <- if (is.null(lang) || !(lang %in% names(TRANSLATIONS))) "en" else lang
   TRANSLATIONS[[lang]][[key]]
 }
