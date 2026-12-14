@@ -17,6 +17,7 @@ tip_icon <- function(tip_key, initial_lang = "fr") {
     `data-tip-key` = tip_key,
     `data-bs-toggle` = "tooltip",
     `data-bs-placement` = "top",
+    onclick = "event.preventDefault(); event.stopPropagation();",
     title = tr(tip_key, initial_lang),
     bs_icon("info-circle")
   )
@@ -67,10 +68,11 @@ ui <- page_navbar(
         if (msg.tips) {
           Object.keys(msg.tips).forEach(function(key) {
             document.querySelectorAll('[data-tip-key=\"' + key + '\"]').forEach(function(el) {
-              el.setAttribute('title', msg.tips[key]);
-              el.setAttribute('data-bs-original-title', msg.tips[key]);
               var inst = bootstrap.Tooltip.getInstance(el);
-              if (inst) { inst.setContent({ '.tooltip-inner': msg.tips[key] }); }
+              if (inst) { inst.dispose(); }
+              el.setAttribute('title', msg.tips[key]);
+              el.removeAttribute('data-bs-original-title');
+              new bootstrap.Tooltip(el);
             });
           });
         }
@@ -272,6 +274,13 @@ server <- function(input, output, session) {
     updateNumericInput(session, "fibrinogen", value = DEFAULTS$fibrinogen)
     updateSelectInput(session, "bacteriology", selected = DEFAULTS$bacteriology)
     updateSliderInput(session, "pred_at", value = 60)
+
+    mode <- current_mode()
+    bundle <- if (mode == "paraclinical") paraclinical_bundle else clinical_bundle
+    newx <- build_newx(DEFAULTS, mode = mode, target_cols = bundle$cols)
+    prob <- predict_survival_point(bundle, newx, pred_at = 60)
+    curve <- predict_survival_curve(bundle, newx, times = seq(0, 60, by = 5))
+    prediction_result(list(prob = prob, pred_at = 60, curve = curve))
   })
 
   collect_inputs <- reactive({
@@ -303,14 +312,16 @@ server <- function(input, output, session) {
     )
   })
 
-  prediction_result <- eventReactive(list(input$calc_pred_btn, input$paraclinical_mode), {
+  prediction_result <- reactiveVal(NULL)
+
+  observeEvent(list(input$calc_pred_btn, input$paraclinical_mode), {
     mode <- current_mode()
     bundle <- if (mode == "paraclinical") paraclinical_bundle else clinical_bundle
     newx <- build_newx(collect_inputs(), mode = mode, target_cols = bundle$cols)
     pred_at <- if (is.null(input$pred_at) || is.na(input$pred_at)) 60 else input$pred_at
     prob <- predict_survival_point(bundle, newx, pred_at = pred_at)
     curve <- predict_survival_curve(bundle, newx, times = seq(0, 60, by = 5))
-    list(prob = prob, pred_at = pred_at, curve = curve)
+    prediction_result(list(prob = prob, pred_at = pred_at, curve = curve))
   }, ignoreNULL = FALSE)
 
   output$prediction_kpi <- renderUI({
