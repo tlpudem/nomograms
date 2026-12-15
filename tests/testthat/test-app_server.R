@@ -13,22 +13,16 @@ test_that("reset_btn updates prediction_result back to DEFAULTS", {
 
   shiny::testServer(app_env$server, {
     session$setInputs(
-      lang = "fr",
+      lang = "en",
       paraclinical_mode = FALSE,
       pred_at = 60,
-      days_in_milk = 30,
       lactation_number = 8,
       downer_cow = TRUE,
       general_state = "severely",
       appetite = "0",
-      temperature = 36.5,
-      heart_rate = 150,
-      respiratory_rate = 80,
       crt = "plus2",
       ruminal_frequency = 0,
-      dehydration = "severe",
-      diarrhea = TRUE,
-      several_quarters = TRUE
+      dehydration = "severe"
     )
     session$setInputs(calc_pred_btn = 1)
     severe_prob <- prediction_result()$prob

@@ -114,16 +114,12 @@ ui <- page_navbar(
     layout_columns(
       col_widths = c(7, 5),
 
-      # Left column: Clinical & Paraclinical Inputs
+      # Left column: Clinical & Paraclinical Inputs (only predictors with non-zero model coefficients)
       div(
         card(
           class = "mb-3",
           card_header(tags$strong(tags$span(`data-lbl-key` = "sec_history", tr("sec_history", "en")))),
-          layout_columns(
-            col_widths = c(6, 6),
-            numericInput("days_in_milk", lbl("days_in_milk_label", "days_in_milk_help"), value = DEFAULTS$days_in_milk, min = 0, max = 1000, step = 1),
-            numericInput("lactation_number", lbl("lactation_number_label", "lactation_number_help"), value = DEFAULTS$lactation_number, min = 1, max = 20, step = 1)
-          )
+          numericInput("lactation_number", lbl("lactation_number_label", "lactation_number_help"), value = DEFAULTS$lactation_number, min = 1, max = 20, step = 1)
         ),
 
         card(
@@ -133,21 +129,11 @@ ui <- page_navbar(
             col_widths = c(6, 6),
             selectInput("general_state", lbl("general_state_label", "general_state_help"), choices = tr_choices("general_state_choices", "en"), selected = DEFAULTS$general_state),
             selectInput("appetite", lbl("appetite_label", "appetite_help"), choices = tr_choices("appetite_choices", "en"), selected = DEFAULTS$appetite),
-            numericInput("temperature", lbl("temperature_label", "temperature_help"), value = DEFAULTS$temperature, min = 30, max = 45, step = 0.1),
-            numericInput("heart_rate", lbl("heart_rate_label", "heart_rate_help"), value = DEFAULTS$heart_rate, min = 20, max = 220, step = 1),
-            numericInput("respiratory_rate", lbl("respiratory_rate_label", "respiratory_rate_help"), value = DEFAULTS$respiratory_rate, min = 5, max = 160, step = 1),
             selectInput("crt", lbl("crt_label", "crt_help"), choices = tr_choices("crt_choices", "en"), selected = DEFAULTS$crt),
             numericInput("ruminal_frequency", lbl("ruminal_frequency_label", "ruminal_frequency_help"), value = DEFAULTS$ruminal_frequency, min = 0, max = 10, step = 1),
             selectInput("dehydration", lbl("dehydration_label", "dehydration_help"), choices = tr_choices("dehydration_choices", "en"), selected = DEFAULTS$dehydration),
-            div(class = "pt-2", input_switch("downer_cow", lbl("downer_cow_label", "downer_cow_help"), value = DEFAULTS$downer_cow)),
-            div(class = "pt-2", input_switch("diarrhea", lbl("diarrhea_label", "diarrhea_help"), value = DEFAULTS$diarrhea))
+            div(class = "pt-2", input_switch("downer_cow", lbl("downer_cow_label", "downer_cow_help"), value = DEFAULTS$downer_cow))
           )
-        ),
-
-        card(
-          class = "mb-3",
-          card_header(tags$strong(tags$span(`data-lbl-key` = "sec_mammary", tr("sec_mammary", "en")))),
-          input_switch("several_quarters", lbl("several_quarters_label", "several_quarters_help"), value = DEFAULTS$several_quarters)
         ),
 
         conditionalPanel(
@@ -162,13 +148,8 @@ ui <- page_navbar(
               col_widths = c(6, 6),
               numericInput("lactate", lbl("lactate_label", "lactate_help"), value = DEFAULTS$lactate, min = 0, max = 30, step = 0.1),
               numericInput("hematocrit", lbl("hematocrit_label", "hematocrit_help"), value = DEFAULTS$hematocrit, min = 5, max = 75, step = 1),
-              numericInput("troponin", lbl("troponin_label", "troponin_help"), value = DEFAULTS$troponin, min = 0, max = 100, step = 0.01),
-              numericInput("fibrinogen", lbl("fibrinogen_label", "fibrinogen_help"), value = DEFAULTS$fibrinogen, min = 0, max = 30, step = 0.5),
-              numericInput("leucocytes", lbl("leucocytes_label", "leucocytes_help"), value = DEFAULTS$leucocytes, min = 0, max = 100, step = 0.1),
-              numericInput("neutrophils", lbl("neutrophils_label", "neutrophils_help"), value = DEFAULTS$neutrophils, min = 0, max = 100, step = 0.1),
               numericInput("band_neutrophils", lbl("band_neutrophils_label", "band_neutrophils_help"), value = DEFAULTS$band_neutrophils, min = 0, max = 50, step = 0.01),
               numericInput("monocytes", lbl("monocytes_label", "monocytes_help"), value = DEFAULTS$monocytes, min = 0, max = 20, step = 0.01),
-              numericInput("platelets", lbl("platelets_label", "platelets_help"), value = DEFAULTS$platelets, min = 0, max = 1500, step = 5),
               selectInput("bacteriology", lbl("bacteriology_label", "bacteriology_help"), choices = tr_choices("bacteriology_choices", "en"), selected = DEFAULTS$bacteriology),
               div(class = "pt-2", input_switch("toxic_neutrophils", lbl("toxic_neutrophils_label", "toxic_neutrophils_help"), value = DEFAULTS$toxic_neutrophils))
             )
@@ -253,30 +234,19 @@ server <- function(input, output, session) {
 
   # Reset all inputs to cohort medians
   observeEvent(input$reset_btn, {
-    updateNumericInput(session, "days_in_milk", value = DEFAULTS$days_in_milk)
     updateNumericInput(session, "lactation_number", value = DEFAULTS$lactation_number)
     update_switch("downer_cow", value = DEFAULTS$downer_cow, session = session)
     updateSelectInput(session, "general_state", selected = DEFAULTS$general_state)
     updateSelectInput(session, "appetite", selected = DEFAULTS$appetite)
-    updateNumericInput(session, "temperature", value = DEFAULTS$temperature)
-    updateNumericInput(session, "heart_rate", value = DEFAULTS$heart_rate)
-    updateNumericInput(session, "respiratory_rate", value = DEFAULTS$respiratory_rate)
     updateSelectInput(session, "crt", selected = DEFAULTS$crt)
     updateNumericInput(session, "ruminal_frequency", value = DEFAULTS$ruminal_frequency)
     updateSelectInput(session, "dehydration", selected = DEFAULTS$dehydration)
-    update_switch("diarrhea", value = DEFAULTS$diarrhea, session = session)
-    update_switch("several_quarters", value = DEFAULTS$several_quarters, session = session)
 
-    updateNumericInput(session, "troponin", value = DEFAULTS$troponin)
     updateNumericInput(session, "lactate", value = DEFAULTS$lactate)
     updateNumericInput(session, "hematocrit", value = DEFAULTS$hematocrit)
-    updateNumericInput(session, "platelets", value = DEFAULTS$platelets)
-    updateNumericInput(session, "leucocytes", value = DEFAULTS$leucocytes)
-    updateNumericInput(session, "neutrophils", value = DEFAULTS$neutrophils)
     updateNumericInput(session, "band_neutrophils", value = DEFAULTS$band_neutrophils)
     update_switch("toxic_neutrophils", value = DEFAULTS$toxic_neutrophils, session = session)
     updateNumericInput(session, "monocytes", value = DEFAULTS$monocytes)
-    updateNumericInput(session, "fibrinogen", value = DEFAULTS$fibrinogen)
     updateSelectInput(session, "bacteriology", selected = DEFAULTS$bacteriology)
     updateSliderInput(session, "pred_at", value = 60)
 
@@ -290,29 +260,18 @@ server <- function(input, output, session) {
 
   collect_inputs <- reactive({
     list(
-      days_in_milk = input$days_in_milk,
       lactation_number = input$lactation_number,
       downer_cow = input$downer_cow,
       general_state = input$general_state,
       appetite = input$appetite,
-      temperature = input$temperature,
-      heart_rate = input$heart_rate,
-      respiratory_rate = input$respiratory_rate,
       crt = input$crt,
       ruminal_frequency = input$ruminal_frequency,
       dehydration = input$dehydration,
-      diarrhea = input$diarrhea,
-      several_quarters = input$several_quarters,
-      troponin = input$troponin,
       lactate = input$lactate,
       hematocrit = input$hematocrit,
-      platelets = input$platelets,
-      leucocytes = input$leucocytes,
-      neutrophils = input$neutrophils,
       band_neutrophils = input$band_neutrophils,
       toxic_neutrophils = input$toxic_neutrophils,
       monocytes = input$monocytes,
-      fibrinogen = input$fibrinogen,
       bacteriology = input$bacteriology
     )
   })

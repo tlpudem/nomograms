@@ -3,8 +3,8 @@
 This clinical decision-support tool estimates the **60-day overall survival probability** (absence of death or culling) in dairy cows presenting with **severe mastitis**, developed at the **Université de Montréal** (Faculté de médecine vétérinaire).
 
 #### Available Models
-- **Clinical Model (18 predictors):** Uses signalment, history, general clinical examination, and mammary examination findings available cow-side.
-- **Paraclinical Model (31 predictors):** Adds blood biochemistry/hematology (troponin, lactate, hematocrit, platelets, leukocytes, neutrophils, band neutrophils, toxic neutrophils, monocytes, fibrinogen) and milk bacteriology to the clinical predictors.
+- **Clinical Model:** Uses active clinical predictors retained by the penalized Cox model (lactation number, downer cow status, general demeanor, capillary refilling time, ruminal contractions, and dehydration status).
+- **Paraclinical Model:** Adds appetite and active laboratory/bacteriology predictors (blood lactate, hematocrit, band neutrophils, toxic neutrophils, monocytes, and milk bacteriology) to the clinical predictors.
 
 Both models are penalized Cox proportional hazards models (`hdnom::fit_aenet`) trained on a retrospective/prospective cohort of dairy cows with severe mastitis.
 
